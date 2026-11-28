@@ -45,3 +45,31 @@ services:
       # docs/deployment/render.md before storing credentials or durable state.
       - key: OPENJARVIS_HOME
         value: /home/openjarvis/.openjarvis
+
+
+  # Separate worker for the personal-account Telegram JARVIS integration.
+  # The worker uses a StringSession secret; it does not require an interactive
+  # login after the session has been created locally with setup_session.py.
+  - type: worker
+    name: jarvis-personal-telegram
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: false
+    envVars:
+      - key: TG_API_ID
+        sync: false
+      - key: TG_API_HASH
+        sync: false
+      - key: TG_SESSION_STRING
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: JARVIS_TTS_VOICE
+        value: uz-UZ-SardorNeural
+      - key: JARVIS_GROUP_MODE
+        value: mentions
