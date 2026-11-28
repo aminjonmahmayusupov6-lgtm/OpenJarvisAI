@@ -57,7 +57,7 @@ Set these as environment variables or hosting-provider secrets:
 | \`JARVIS_TTS_VOICE\` | No | Defaults to \`uz-UZ-SardorNeural\` |
 | \`JARVIS_GROUP_MODE\` | No | \`mentions\` (default) or \`all\` |
 
-On first run, Telethon asks for your phone number and Telegram login code in the local terminal. Enter them only in that trusted terminal. The session file is equivalent to account access: keep it private, outside Git, and protected. Never paste it into ChatGPT or upload it to the repository.
+Create the session locally before deploying. Install the requirements, set `TG_API_ID` and `TG_API_HASH` in your local terminal, then run `python integrations/jarvis_uzbek/setup_session.py`. Enter your phone number, Telegram login code and (if enabled) 2FA password only in that trusted terminal. The helper prints a StringSession. Treat it exactly like your account password: never paste it into ChatGPT, a message, or GitHub. Copy it directly into Render's `TG_SESSION_STRING` secret field.
 
 ## Run
 
@@ -73,3 +73,16 @@ After login, open **Saved Messages** in Telegram and send \`!jarvis help\`. Star
 - The first version keeps pending approvals and counters in memory; restarting clears the pending queue and resets counters.
 - Cloud hosting requires persistent, private storage for the Telethon session file. Do not store the session file in the Git repository. A cloud host may also need a continuously running worker and FFmpeg.
 - The repository changes are source-code changes only. No account has been logged in, no secrets have been configured, and no deployment or live Telegram test has been performed.
+
+
+## Deploy on Render
+
+The repository root includes a Render Blueprint with a separate background worker for JARVIS. The existing OpenJarvis web service definition is preserved.
+
+1. Push this branch to GitHub.
+2. In Render, create a new Blueprint using this repository and select the \`jarvis-uzbek-integration\` branch.
+3. Review the Blueprint. It defines a paid \`starter\` background worker; do not deploy unless you accept the plan's current price shown by Render.
+4. In the worker's Environment settings, add the values for \`TG_API_ID\`, \`TG_API_HASH\`, \`TG_SESSION_STRING\`, and \`GEMINI_API_KEY\` as secret environment variables. Do not put these values in the YAML or GitHub.
+5. Deploy the worker. Check its logs for a successful connection message. Do not share the logs if they contain private account identifiers.
+
+The worker is not deployed automatically by this repository change. You must create the Render Blueprint in your own Render account and supply the secrets yourself. The Render dashboard is the authority for current pricing and deployment status.
