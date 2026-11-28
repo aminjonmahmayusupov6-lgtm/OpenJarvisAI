@@ -17,7 +17,7 @@ This integration signs in to the owner's **personal Telegram account** using MTP
 
 The owner must explicitly allow chats before they are processed. Use \`!jarvis chats\` to list dialogs, then \`!jarvis allow CHAT_ID\` for selected chats. \`!jarvis allow all\` is an explicit opt-in to every personal chat and group; use it only where you have permission to process the messages. In group chats, respect other members' privacy and tell them if their messages may be analyzed by an external AI service.
 
-When a message is analyzed, its text or voice audio is sent to the configured Gemini API. Do not enable chats containing sensitive information unless you understand and accept that data flow. Gemini and Telegram are external services with their own data handling terms.
+When a message is analyzed, its text or voice audio is sent to the configured Gemini API. When an approved voice reply is generated, its text is also sent to the Edge TTS service to create speech audio. Do not enable chats containing sensitive information unless you understand and accept these data flows. Gemini, Edge TTS and Telegram are external services with their own data handling terms.
 
 **No auto-send:** the only way to send an AI draft is a deliberate \`!jarvis approve ID\` command from the logged-in account's Saved Messages. Do not share your Telegram login code, password, API hash, or session file. Never commit secrets or session files to GitHub.
 
