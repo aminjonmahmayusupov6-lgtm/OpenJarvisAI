@@ -96,7 +96,8 @@ class JarvisTelegram:
         if user is None:
             return False
         allowlist = self.settings.allowed_user_ids
-        return not allowlist or user.id in allowlist or self._is_owner(update)
+        # Fail closed: when no external IDs are configured, only the owner can use the bot.
+        return self._is_owner(update) or user.id in allowlist
 
     async def on_text(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         message = update.effective_message
