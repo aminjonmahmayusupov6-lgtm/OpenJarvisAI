@@ -1,54 +1,75 @@
-# JARVIS Uzbek Telegram integration
+# JARVIS — personal Telegram account (MTProto)
 
-This is an optional, standalone integration for OpenJarvis. It connects **Gemini** to a Telegram **bot** and provides an owner-controlled reply approval queue.
+This integration signs in to the owner's **personal Telegram account** using MTProto via Telethon. It is not a Telegram bot and does not use a Bot API token.
 
-## Important limitations
+## What it does
 
-- This uses Telegram's Bot API. It does **not** log in to or read a personal Telegram account.
-- A generated reply is never sent automatically. The owner must press **Tasdiqlash va yuborish**.
-- The bot only sees messages that users send to the bot. It cannot read private conversations in your Telegram account.
-- Telegram bot voice calls are not supported by this integration.
-- Pending drafts live in memory and disappear when the process restarts. Message text is not written to a local database or log.
+- Watches only private chats and groups explicitly added to the local allowlist.
+- By default, group messages are considered only when they mention the owner or reply to one of the owner's messages. Set \`JARVIS_GROUP_MODE=all\` to process every message in allowed groups.
+- Creates Uzbek reply drafts with Gemini.
+- Sends drafts only to the account's **Saved Messages**.
+- Sends a reply to the original chat only after the owner types \`!jarvis approve ID\` in Saved Messages. \`!jarvis reject ID\` discards it.
+- For incoming Telegram voice notes, Gemini transcribes the audio. After approval, JARVIS sends the answer as a Telegram voice note.
+- Sends an hourly report to Saved Messages.
+- Does not store message bodies in a database or log. Pending approvals are held in memory and are cleared on restart.
+
+## Privacy and safety
+
+The owner must explicitly allow chats before they are processed. Use \`!jarvis chats\` to list dialogs, then \`!jarvis allow CHAT_ID\` for selected chats. \`!jarvis allow all\` is an explicit opt-in to every personal chat and group; use it only where you have permission to process the messages. In group chats, respect other members' privacy and tell them if their messages may be analyzed by an external AI service.
+
+When a message is analyzed, its text or voice audio is sent to the configured Gemini API. Do not enable chats containing sensitive information unless you understand and accept that data flow. Gemini and Telegram are external services with their own data handling terms.
+
+**No auto-send:** the only way to send an AI draft is a deliberate \`!jarvis approve ID\` command from the logged-in account's Saved Messages. Do not share your Telegram login code, password, API hash, or session file. Never commit secrets or session files to GitHub.
+
+## Requirements
+
+- Python 3.11+
+- FFmpeg installed and available on PATH (needed to convert generated speech into Telegram voice-note format)
+- A Telegram API ID and API hash from the official Telegram developer portal
+- A Gemini API key
 
 ## Install
 
-Python 3.11–3.13 is recommended.
+From the repository root:
 
-```bash
+\`\`\`bash
 python -m venv .venv
 # Windows:
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 # Linux/macOS:
 source .venv/bin/activate
-python -m pip install "google-genai>=1.0" "python-telegram-bot[job-queue]>=21.0"
-```
+python -m pip install -r integrations/jarvis_uzbek/requirements.txt
+\`\`\`
 
-## Configure environment variables
+Install FFmpeg separately using your operating system's trusted package manager.
 
-Create a Telegram bot using Telegram's official BotFather, then set these variables in your local environment or hosting provider's **Secrets / Environment** panel:
+## Configure
 
-| Variable | Purpose |
-|---|---|
-| `TELEGRAM_BOT_TOKEN` | Bot token from BotFather |
-| `GEMINI_API_KEY` | Gemini API key |
-| `JARVIS_OWNER_CHAT_ID` | Your numeric Telegram chat ID; only this chat can approve drafts |
-| `JARVIS_ALLOWED_USER_IDS` | Comma-separated Telegram user IDs allowed to message the bot (if empty, only the owner can use it) |
-| `GEMINI_MODEL` | Optional; defaults to `gemini-2.5-flash` |
+Set these as environment variables or hosting-provider secrets:
 
-Never put tokens, API keys, Telegram login codes, or session files in GitHub. Do not send them in ChatGPT messages. Use hosting secrets.
+| Variable | Required | Description |
+|---|---:|---|
+| \`TG_API_ID\` | Yes | Telegram API ID |
+| \`TG_API_HASH\` | Yes | Telegram API hash |
+| \`GEMINI_API_KEY\` | Yes | Gemini API key |
+| \`GEMINI_MODEL\` | No | Defaults to \`gemini-2.5-flash\` |
+| \`TG_SESSION_NAME\` | No | Session file path; defaults to \`integrations/jarvis_uzbek/jarvis_personal.session\` |
+| \`JARVIS_TTS_VOICE\` | No | Defaults to \`uz-UZ-SardorNeural\` |
+| \`JARVIS_GROUP_MODE\` | No | \`mentions\` (default) or \`all\` |
+
+On first run, Telethon asks for your phone number and Telegram login code in the local terminal. Enter them only in that trusted terminal. The session file is equivalent to account access: keep it private, outside Git, and protected. Never paste it into ChatGPT or upload it to the repository.
 
 ## Run
 
-From the repository root:
-
-```bash
+\`\`\`bash
 python integrations/jarvis_uzbek/main.py
-```
+\`\`\`
 
-Open the bot and send `/start`. Send a message to the bot from an allowed Telegram account. JARVIS sends the original message and its suggested reply to the owner chat. Only the owner can approve or reject it.
+After login, open **Saved Messages** in Telegram and send \`!jarvis help\`. Start by allowing one test chat, verify the drafts, then add other chats as needed. To stop monitoring, send \`!jarvis pause\`; to remove all permissions, send \`!jarvis clear\`.
 
-The owner can use `/status` to see counters. A short status report is sent every hour while the process remains running.
+## Important limitations
 
-## Hosting
-
-GitHub stores the source code; it does not run this process. Deploy it as a continuously running Python worker on a host that supports background processes and environment secrets. Configure the variables above in that host. Free hosting tiers may sleep or stop workers, which interrupts polling and hourly reports.
+- This integration does not answer ordinary Telegram voice calls. It handles voice messages.
+- The first version keeps pending approvals and counters in memory; restarting clears the pending queue and resets counters.
+- Cloud hosting requires persistent, private storage for the Telethon session file. Do not store the session file in the Git repository. A cloud host may also need a continuously running worker and FFmpeg.
+- The repository changes are source-code changes only. No account has been logged in, no secrets have been configured, and no deployment or live Telegram test has been performed.
