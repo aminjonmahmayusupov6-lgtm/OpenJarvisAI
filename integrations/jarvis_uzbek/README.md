@@ -4,6 +4,8 @@ This integration signs in to the owner's **personal Telegram account** using MTP
 
 ## What it does
 
+- Runs its message-processing schedule from 04:00 to 00:00 in Uzbekistan time (`Asia/Tashkent`), and ignores incoming messages from 00:00 to 04:00. Set `JARVIS_TIMEZONE` to another IANA time-zone name only if needed.
+
 - Watches only private chats and groups explicitly added to the local allowlist.
 - By default, group messages are considered only when they mention the owner or reply to one of the owner's messages. Set \`JARVIS_GROUP_MODE=all\` to process every message in allowed groups.
 - Creates Uzbek reply drafts with Gemini.
