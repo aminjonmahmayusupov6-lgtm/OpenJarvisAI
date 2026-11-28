@@ -32,7 +32,7 @@ Create a Telegram bot using Telegram's official BotFather, then set these variab
 | `TELEGRAM_BOT_TOKEN` | Bot token from BotFather |
 | `GEMINI_API_KEY` | Gemini API key |
 | `JARVIS_OWNER_CHAT_ID` | Your numeric Telegram chat ID; only this chat can approve drafts |
-| `JARVIS_ALLOWED_USER_IDS` | Optional comma-separated Telegram user IDs allowed to message the bot |
+| `JARVIS_ALLOWED_USER_IDS` | Comma-separated Telegram user IDs allowed to message the bot (if empty, only the owner can use it) |
 | `GEMINI_MODEL` | Optional; defaults to `gemini-2.5-flash` |
 
 Never put tokens, API keys, Telegram login codes, or session files in GitHub. Do not send them in ChatGPT messages. Use hosting secrets.
