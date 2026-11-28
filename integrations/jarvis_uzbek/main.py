@@ -16,6 +16,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 
@@ -166,7 +167,14 @@ class PersonalJarvis:
         else:
             await event.reply("Buyruq tushunarsiz. !jarvis help")
 
+    def is_within_active_hours(self) -> bool:
+        # JARVIS rests from 00:00 to 04:00 in Uzbekistan time.
+        local_now = datetime.now(ZoneInfo(os.getenv("JARVIS_TIMEZONE", "Asia/Tashkent")))
+        return not (0 <= local_now.hour < 4)
+
     async def on_incoming(self, event: events.NewMessage.Event) -> None:
+        if not self.is_within_active_hours():
+            return
         if self.paused or not self.allowed or event.chat_id not in self.allowed:
             return
         if not (event.is_private or event.is_group):
@@ -311,6 +319,8 @@ class PersonalJarvis:
     async def hourly_reports(self) -> None:
         while True:
             await asyncio.sleep(3600)
+            if not self.is_within_active_hours():
+                continue
             uptime = datetime.now(timezone.utc) - self.started
             await self.client.send_message(
                 "me",
