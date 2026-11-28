@@ -21,6 +21,7 @@ from typing import Any
 
 from google import genai
 from telethon import TelegramClient, events
+from telethon.sessions import StringSession
 from telethon.errors import RPCError
 from edge_tts import Communicate
 
@@ -63,8 +64,11 @@ class PersonalJarvis:
         gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
         if not api_id or not api_hash or not gemini_key:
             raise RuntimeError("Set TG_API_ID, TG_API_HASH and GEMINI_API_KEY in environment secrets.")
+        session_string = os.getenv("TG_SESSION_STRING", "").strip()
+        if not session_string:
+            raise RuntimeError("Set TG_SESSION_STRING using the local setup_session.py helper. Do not commit or share this secret.")
         self.client = TelegramClient(
-            os.getenv("TG_SESSION_NAME", str(BASE_DIR / "jarvis_personal")),
+            StringSession(session_string),
             int(api_id),
             api_hash,
         )
