@@ -1,0 +1,8 @@
+# Personal Telegram account session is equivalent to account access
+*.session
+*.session-journal
+*.session-wal
+*.session-shm
+# Local chat permissions and temporary files
+allowed_chats.json
+*.tmp
