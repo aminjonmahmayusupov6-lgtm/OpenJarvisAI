@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+*.session
+*.session-journal
+*.session-wal
+*.session-shm
+allowed_chats.json
+.env
+.env.*
